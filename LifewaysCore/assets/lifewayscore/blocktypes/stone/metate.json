@@ -1,0 +1,44 @@
+{
+    "enabled": false,
+    "code": "metate",
+    "class": "BlockMetate",
+    "entityClass": "BlockEntityMetate",
+    "variantGroups": [
+        { "code": "rock", "states": [ "granite", "andesite", "basalt", "peridotite" ] },
+        { "code": "side", "loadFromProperties": "game:abstract/horizontalorientation" }
+    ],
+
+    "entityBehaviors": [ // Maybe add container, depends!
+        { "name": "Animatable" },
+        { "name": "HorizontalOrientable" },
+        { "name": "UnstableFalling" },
+    ],
+    
+    "shapeInventory": { "base": "block/stone/metate/metate-inventory" },
+    "shapeByType": {
+        "*-north": { "base": "block/stone/metate/metate-complete", "rotateY": 0 },
+        "*-east": { "base": "block/stone/metate/metate-complete", "rotateY": 90 },
+        "*-south": { "base": "block/stone/metate/metate-complete", "rotateY": 180 },
+        "*-west": { "base": "block/stone/metate/metate-complete", "rotateY": 270 }
+    },
+
+    "textures": {
+        "basematerial": { "base": "game:block/stone/rock/{rock}1" }
+    },
+
+    "attribute": {
+        "handbook": {
+            "groupBy": "metate-*"
+        }
+    },
+
+    "blockmaterial": "Stone",
+    "sideSolid": { "all": false },
+    "sideOpaque": { "all": false },
+    "lightAbsorption": 0,
+    "resistance": 1,
+
+    "creativeinventory": { "general": ["*-north"] },
+
+
+}

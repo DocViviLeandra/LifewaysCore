@@ -1,0 +1,14 @@
+{
+    "$schema": "https://moddbcdn.vintagestory.at/schema/modinfo.latest.json",
+    "type": "Code",
+    "modid": "lifewayscore",
+    "name": "LifewaysCore",
+    "authors": [
+        "DocViviVT"
+    ],
+    "description": "Core functionality for the Lifeways series of mods, and a few devices and recipes besides",
+    "version": "1.0.0",
+    "dependencies": {
+        "game": "1.21.0"
+    }
+}

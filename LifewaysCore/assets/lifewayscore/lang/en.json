@@ -1,0 +1,14 @@
+{
+    "lifewayscore:item-condensedmilkportion": "Condensed milk",
+
+    "lifewayscore:incontainer-item-condensedmilkportion": "Condensed milk",
+
+    "lifewayscore:block-wetmill-granite-*": "Granite Wet Mill",
+    "lifewayscore:block-wetmill-peridotite-*": "Peridotite Wet Mill",
+    "lifewayscore:block-wetmill-andesite-*": "Andesite Wet Mill",
+    "lifewayscore:block-wetmill-basalt-*": "Basalt Wet Mill",
+    "lifewayscore:blockdesc-wetmill-*": "A millstone with a wooden enclosure to capture and channel ground liquids out of a spout.",
+
+    "lifewayscore:blockhelp-wetmill-grind": "Grind",
+    "lifewayscore:blockhelp-wetmill-addremoveitems": "Add/Remove items"
+}

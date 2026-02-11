@@ -1,0 +1,28 @@
+{
+    "code": "condensedmilkportion",
+    "perishableProps": {
+        "freshHours": { "avg": 2160 }, // TODO: Get a more exact value?
+        "transitionHours": { "avg": 360 }, // TODO: Get a better value?
+        "transitionedStack": { "type": "item", "code": "game:rot" },
+        "transitionRatio": 0.002
+    },
+    "shape": { "base": "game:block/food/meal/liquid" },
+    "ingredients": [
+        {
+            "code": "milk",
+            "validStacks": [ { "type": "item", "code": "game:milkportion" } ],
+            "minQuantity": 2,
+            "maxQuantity": 2,
+            "portionSizeLitres": 1,
+        },
+        {
+            "code": "sugar",
+            "validStacks": [ { "type": "item", "code": "game:honeyportion" } ],
+            "minQuantity": 2,
+            "maxquantity": 2,
+            "portionSizeLitres": 0.2,
+        }
+    ],
+    "cooksInto": { "type": "Item", "code": "lifewayscore:condensedmilkportion", "quantity": 100 },
+    "isFood": true,
+}

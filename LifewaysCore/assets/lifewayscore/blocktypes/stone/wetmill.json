@@ -1,0 +1,65 @@
+{
+    "code": "wetmill",
+    "class": "BlockWetMill",
+    "entityClass": "WetMill",
+    "variantgroups": [
+        { "code": "rock", "states": ["granite", "andesite", "basalt", "peridotite"] },
+        { "code": "side", "loadFromProperties": "game:abstract/horizontalorientation" }
+    ],
+
+    "shapeInventory": { "base": "lifewayscore:block/stone/wetmill/complete", "rotateY": 270 },
+    "shapeByType": {
+        "*-north": { "base": "lifewayscore:block/stone/wetmill/complete", "rotateY": 0 },
+        "*-east": { "base": "lifewayscore:block/stone/wetmill/complete", "rotateY": 270 },
+        "*-south": { "base": "lifewayscore:block/stone/wetmill/complete", "rotateY": 180 },
+        "*-west": { "base": "lifewayscore:block/stone/wetmill/complete", "rotateY": 90 },
+    },
+    "textures": {
+        "basematerial": {
+            "base": "game:block/stone/rock/{rock}1"
+        },
+        "baseside": {
+            "base": "game:block/stone/rock/{rock}1",
+            "overlays": [ "game:block/stone/quern/baseside" ]
+        },
+        "baseup": {
+            "base": "game:block/stone/rock/{rock}1",
+            "overlays": [ "game:block/stone/quern/grooves" ]
+        },
+        "grindstoneup": {
+            "base": "game:block/stone/rock/{rock}1",
+            "overlays": [ "game:block/stone/quern/grindstoneup" ]
+        }
+    },
+    "sidesolid": {
+        "all": true, "up": false
+    },
+    "sideopaque": {
+        "all": true, "up": false 
+    },
+    "lightAbsorption": 1,
+
+    "entityBehaviors": [{ "name": "MPConsumer" }],
+    "behaviors": [
+        { "name": "Container" },
+        { "name": "UnstableFalling", "properties": { "exceptions": ["woodenaxle-ud"] } },
+        { "name": "HorizontalOrientable" }
+    ],
+
+    "attributes": {
+        "mapColorCode": "settlement",
+        "handbook": {
+            "groupBy": ["wetmill-*"]
+        }
+    },
+
+    "creativeinventory": { "general": ["wetmill-*-north"], "terrain": ["wetmill-*-north"], "mechanics": ["wetmill-*-north"] },
+    "maxStackSize": 1,
+    "blockmaterial": "Stone",
+    "replaceable": 600,
+    "resistance": 1.5,
+    "collisionSelectionBoxes": [
+        { "x1": 0, "y1": 0, "z1": 0, "x2": 1, "y2": 0.6875, "z2": 1 },
+        { "x1": 0.125, "y1": 0.6875, "z1": 0.125, "x2": 0.875, "y2": 1, "z2": 0.875 }
+    ]
+}
