@@ -10,5 +10,9 @@
     "lifewayscore:blockdesc-wetmill-*": "A millstone with a wooden enclosure to capture and channel ground liquids out of a spout.",
 
     "lifewayscore:blockhelp-wetmill-grind": "Grind",
-    "lifewayscore:blockhelp-wetmill-addremoveitems": "Add/Remove items"
+    "lifewayscore:blockhelp-wetmill-addremoveitems": "Add/Remove items",
+
+    "lifewayscore:heldhelp-handprocess": "Process",
+
+    "lifewayscore:handbook-handprocess-title": "Processes Into:"
 }
