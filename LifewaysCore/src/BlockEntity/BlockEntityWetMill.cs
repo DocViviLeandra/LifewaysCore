@@ -18,10 +18,12 @@ namespace LifewaysCore {
         static SimpleParticleProperties FlourParticles;
         static SimpleParticleProperties FlourDustParticles;
 
+        static SimpleParticleProperties FlowParticles;
+
         static BlockEntityWetMill() {
             // 1..20 per tick
             FlourParticles = new SimpleParticleProperties(1, 3, ColorUtil.ToRgba(40, 220, 220, 220), new Vec3d(), new Vec3d(), new Vec3f(-0.25f, -0.25f, -0.25f), new Vec3f(0.25f, 0.25f, 0.25f), 1, 1, 0.1f, 0.3f, EnumParticleModel.Quad);
-            FlourParticles.AddPos.Set(1 + 2 / 32f, 0, 1 + 2 / 32f);
+            FlourParticles.AddPos.Set(24 / 32f, 0, 24 / 32f);
             FlourParticles.AddQuantity = 20;
             FlourParticles.MinVelocity.Set(-0.25f, 0, -0.25f);
             FlourParticles.AddVelocity.Set(0.5f, 1, 0.5f);
@@ -43,6 +45,16 @@ namespace LifewaysCore {
             FlourDustParticles.GravityEffect = 0;
             FlourDustParticles.SizeEvolve = EvolvingNatFloat.create(EnumTransformFunction.QUADRATIC, 0.4f);
             FlourDustParticles.OpacityEvolve = EvolvingNatFloat.create(EnumTransformFunction.QUADRATIC, -16f);
+
+            FlowParticles = new SimpleParticleProperties(1, 3, ColorUtil.ToRgba(40, 220, 220, 220), new Vec3d(), new Vec3d(), new Vec3f(-0.25f, -0.25f, -0.25f), new Vec3f(0.25f, 0.25f, 0.25f), 1, 1, 0.1f, 0.3f, EnumParticleModel.Quad);
+            FlowParticles.AddPos.Set(8 / 32f, 2 / 32f, 8 / 32f);
+            FlowParticles.AddQuantity = 5;
+            FlowParticles.MinVelocity.Set(-0.1f, 0, -0.1f);
+            FlowParticles.AddVelocity.Set(0.2f, -0.25f, 0.1f);
+            FlowParticles.WithTerrainCollision = false;
+            FlowParticles.ParticleModel = EnumParticleModel.Cube;
+            FlowParticles.LifeLength = 0.25f;
+            FlowParticles.SizeEvolve = EvolvingNatFloat.create(EnumTransformFunction.QUADRATIC, -0.4f);
         }
 
         protected ILoadedSound ambientSound;
@@ -219,8 +231,10 @@ namespace LifewaysCore {
                     float dustAddQ = 5 * grindSpeed;
                     float flourPartMinQ = 1 * grindSpeed;
                     float flourPartAddQ = 20 * grindSpeed;
+                    float flowMinQ = 1 * grindSpeed;
+                    float flowAddQ = 5 * grindSpeed;
 
-                    FlourDustParticles.Color = FlourParticles.Color = InputStack.Collectible.GetRandomColor(Api as ICoreClientAPI, InputStack);
+                    FlourDustParticles.Color = FlourParticles.Color = FlowParticles.Color = InputStack.Collectible.GetRandomColor(Api as ICoreClientAPI, InputStack);
                     FlourDustParticles.Color &= 0xffffff;
                     FlourDustParticles.Color |= (200 << 24);
                     FlourDustParticles.MinQuantity = dustMinQ;
@@ -229,12 +243,18 @@ namespace LifewaysCore {
                     FlourDustParticles.MinVelocity.Set(-0.1f, 0, -0.1f);
                     FlourDustParticles.AddVelocity.Set(0.2f, 0.2f, 0.2f);
 
-                    FlourParticles.MinPos.Set(Pos.X - 1 / 32f, Pos.Y + 11 / 16f, Pos.Z - 1 / 32f);
+                    FlourParticles.MinPos.Set(Pos.X + 4 / 32f, Pos.Y + 11 / 16f, Pos.Z + 4 / 32f);
                     FlourParticles.AddQuantity = flourPartAddQ;
                     FlourParticles.MinQuantity = flourPartMinQ;
 
+                    FlowParticles.MinQuantity = flowMinQ;
+                    FlowParticles.AddQuantity = flowAddQ;
+                    FlowParticles.MinPos.Set(Pos.X + 12 / 32f + (SpoutFacing.Normali.X * 16 / 32f), Pos.Y + 22 / 32f, Pos.Z + 12 / 32f + (SpoutFacing.Normali.Z * 16 / 32f));
+                    FlowParticles.MinVelocity.Set(SpoutFacing.Normali.X * 32 / 32f, 1, SpoutFacing.Normali.Z * 32 / 32f);
+
                     Api.World.SpawnParticles(FlourParticles);
                     Api.World.SpawnParticles(FlourDustParticles);
+                    Api.World.SpawnParticles(FlowParticles);
                 }
 
                 if (ambientSound != null && automated && mpc.TrueSpeed != prevSpeed) {
@@ -270,36 +290,33 @@ namespace LifewaysCore {
                 var lprops = BlockLiquidContainerBase.GetContainableProps(grindedStack);
                 float itemsPerLitre = lprops?.ItemsPerLitre ?? 1;
 
-                // Chunk is not yet loaded
-                if (ba.GetChunkAtBlockPos(firstLiquidOutputPos) == null) {
-                    return; // Just cancel the grinding if the place where it would put it isn't loaded
-                } else {
-                    ILiquidSink? sink = null;
-                    BlockPos pos = firstLiquidOutputPos;
+                
+                if (FindLiquidOutputPos() is BlockPos liquidOutputPos) {
 
-                    // Check blocks, starting with the adjacent block on the same side as the spout and proceeding downwards, until you find one that is either an ILiquidSink OR a block that is not that nor an air block, at which point give up
-                    for (int y = 0; y >= -1 * Pos.Y; y--) {
-                        pos = firstLiquidOutputPos.AddCopy(0, y, 0);
-                        Block block = ba.GetBlock(pos);
-                        if (block is ILiquidSink lc) {
-                            sink = lc;
-                            break;
-                        } else if (block.Id != 0) {
-                            break;
+                    int toSpill = grindedStack.StackSize;
+                    if (ba.GetBlock(liquidOutputPos) is ILiquidSink blockLS && !(ba.GetBlockEntity(liquidOutputPos) is BlockEntityBarrel beb && beb.Sealed)) {
+                        // If the block at the liquid output position is itself an ILiquidSink, and is NOT a barrel that is sealed (unsealed barrels are fine)
+                        toSpill = grindedStack.StackSize - blockLS.TryPutLiquid(liquidOutputPos, grindedStack, grindedStack.StackSize / itemsPerLitre);
+
+                    } else if (ba.GetBlockEntity(liquidOutputPos) is BlockEntityGroundStorage begs) {
+                        // If the block at the liquid output position is ground storage
+                        foreach(ItemStack storedStack in begs.GetNonEmptyContentStacks(false)) {
+                            // Iterate over the things in ground storage to find the first suitable one
+                            if (storedStack.Collectible is ILiquidSink storedLS) {
+                                // If the stack it's inspecting is an ILiquidSink
+                                int putStacks = storedLS.TryPutLiquid(storedStack, grindedStack, grindedStack.StackSize / itemsPerLitre);
+                                toSpill = grindedStack.StackSize - putStacks;
+                                if (putStacks != 0) {
+                                    begs.MarkDirty();
+                                    break;
+                                }
+                            }
                         }
                     }
 
-                    int toSpill;
-                    if (sink != null) {
-                        toSpill = grindedStack.StackSize - sink.TryPutLiquid(pos, grindedStack, grindedStack.StackSize / itemsPerLitre);
-                        
-                    } else {
-                        toSpill = grindedStack.StackSize;
-                    }
-
-                    Api.World.PlaySoundAt(lprops?.PourSound ?? "sounds/effect/water-pour.ogg", pos.Add(0.5f, 0.75f, 0.5f), 0);
-
-                    Spill(grindedStack, toSpill, pos);
+                    // Api.World.SpawnCubeParticles(Pos.AddCopy(SpoutFacing).ToVec3d().Add(0.5f, 0.6f, 0.5f), grindedStack, 0.1f, grindedStack.StackSize, velocity: new Vec3f(0, -0.5f, 0));
+                    Api.World.PlaySoundAt(lprops?.PourSound ?? "game:sounds/effect/water-pour.ogg", liquidOutputPos.Add(0.5f, 0.5f, 0.5f), 0);
+                    Spill(grindedStack, toSpill, liquidOutputPos);
                 }
             } else {
                 if (OutputSlot.Itemstack == null) {
@@ -324,14 +341,35 @@ namespace LifewaysCore {
             OutputSlot.MarkDirty();
         }
 
+        /// <summary>
+        /// Finds a location to output liquids, either into a container or on the ground.
+        /// </summary>
+        /// <returns>The BlockPos to output to; null if the position it would check is not loaded.</returns>
+        protected BlockPos? FindLiquidOutputPos() {
+            var ba = Api.World.BlockAccessor;
+            var firstPos = Pos.AddCopy(SpoutFacing);
+
+            if (ba.GetChunkAtBlockPos(firstPos) == null) {
+                return null;
+            }
+
+            BlockPos pos = null;
+            for (int y = 0; y >= -1 * Pos.Y; y--) {
+                pos = firstPos.AddCopy(0, y, 0);
+                if (ba.GetBlock(pos).Id != 0) {
+                    return pos;
+                }
+            }
+
+            return pos;
+        }
+
         private bool Spill(ItemStack spilledStack, int toSpill, BlockPos spillPos) {
             if (toSpill == 0) {
                 return false;
             }
 
             var lprops = BlockLiquidContainerBase.GetContainableProps(spilledStack);
-
-            var action = WaterTightContainableProps.EnumSpilledAction.DropContents;
 
             lprops.WhenSpilled.Stack.Resolve(Api.World, "liquidcontainerbasespill");
             ItemStack stack = lprops.WhenSpilled.Stack.ResolvedItemstack.Clone();
