@@ -1,0 +1,49 @@
+{
+	"enabled": false,
+    "code": "testcarryover",
+	"variantgroups": [
+		{ "code": "state", "states": [ "hot", "cold" ] },
+	],
+    maxstacksize: 64,
+	shape: { base: "game:item/something" },
+	creativeinventory: { "general": ["*"], "items": ["*"] },
+
+	"behaviors": [
+		{ "name": "LifewaysCore.CarryOverFreshnessOnTransition" }
+	],
+
+	"transitionablePropsByType": {
+		"*-hot": [
+			{
+				"type": "Perish",
+				"freshHours": { "avg": 120 }, 
+				"transitionHours": { "avg": 60 },
+				"transitionedStack": { "type": "item", "code": "game:rot" },
+				"transitionRatio": 1,
+			},
+			{
+				"type": "Harden",
+				"freshHours": { "avg": 24 },
+				"transitionHours": { "avg": 0.1 },
+				"transitionedStack": { "type": "item", "code": "lifewayscore:testcarryover-cold" },
+				"transitionRatio": 1,
+			}
+		],
+		"*-cold": [
+			{
+				"type": "Perish",
+				"freshHours": { "avg": 240 }, 
+				"transitionHours": { "avg": 60 },
+				"transitionedStack": { "type": "item", "code": "game:rot" },
+				"transitionRatio": 1,
+			}
+		]
+	},
+
+    guiTransform: {
+		translation: { x: 0, y: 0, z: 0 },
+		rotation: { x: -40, y: -2, z: -44 },
+		origin: { x: 0.5, y: 0.2, z: 0.5 },
+		scale: 1.48
+	}
+}

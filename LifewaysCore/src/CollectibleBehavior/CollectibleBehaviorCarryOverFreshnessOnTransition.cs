@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -12,13 +13,13 @@ namespace LifewaysCore {
 
     /// <summary>
     /// When this item transitions using some mode other than "Perish", it will preserve the time it has spent perishing up to now as a proportion of its perish time (thus, if half the item's perish time had passed, the new item will have half its perish time missing)
-    /// Uses the code "LifewaysCore.PreservePerishTime".
+    /// Uses the code "LifewaysCore.CarryOverFreshnessOnTransition".
     /// </summary>
     /// <example>
     /// <code lang = "json">
     /// "behaviors": [
     ///     {
-    ///         "name": "LifewaysCore.PreservePerishTime",
+    ///         "name": "LifewaysCore.CarryOverFreshnessOnTransition",
     ///     }
     /// ]
     /// </code>
@@ -44,18 +45,37 @@ namespace LifewaysCore {
 
             JsonItemStack jstack = props.TransitionedStack.Clone();
             ItemStack? newStack = jstack.Resolve(api.World, "transitionable properties itemstack") ? jstack.ResolvedItemstack : null;
-            api.Logger.Debug($"New Stack: {newStack}");
 
-            if ( newStack != null) {
+            if (newStack != null) {
                 handling = EnumHandling.PreventDefault;
 
                 TransitionableProperties[] transProps = newStack.Collectible.GetTransitionableProperties(api.World, newStack, null);
+                TransitionableProperties[] oldTransProps = slot.Itemstack.Collectible.GetTransitionableProperties(api.World, slot.Itemstack, null);
                 // For 1.22:
                 // TransitionableProperties? perishProps = props?.FirstOrDefault(p => p.Type == EnumTransitionType.Perish);
                 TransitionableProperties? perishProps = transProps != null && transProps.Length > 0 ? transProps[0] : null;
+                TransitionableProperties? oldPerishProps = oldTransProps != null && oldTransProps.Length > 0 ? oldTransProps[0] : null;
 
+                if (slot.Itemstack.Attributes == null) {
+                    slot.Itemstack.Attributes = new TreeAttribute();
+                }
 
-                CollectibleObject.CarryOverFreshness(api, slot, newStack, perishProps);
+                ITreeAttribute? oldTransState = (ITreeAttribute?)slot.Itemstack.Attributes["transitionstate"];
+                
+
+                float? freshHours = oldPerishProps?.FreshHours.nextFloat();
+                float? transitionHours = oldPerishProps?.TransitionHours.nextFloat();
+                float transitionedHours = (oldTransState?["transitionedHours"] as FloatArrayAttribute)?.value[0] ?? 0;
+
+                if (freshHours.HasValue && transitionHours.HasValue) {
+                    float portionComplete = transitionedHours / ((float)transitionHours + (float)freshHours);
+
+                    float totalNewHours = (perishProps?.FreshHours.nextFloat() ?? (float)freshHours) + (perishProps?.TransitionHours.nextFloat() ?? (float)transitionHours);
+
+                    newStack.Collectible.SetTransitionState(newStack, EnumTransitionType.Perish, portionComplete * totalNewHours);
+                }
+
+                // CollectibleObject.CarryOverFreshness(api, slot, newStack, perishProps);
             }
 
             return newStack;
