@@ -45,6 +45,7 @@ namespace LifewaysCore {
 
             JsonItemStack jstack = props.TransitionedStack.Clone();
             ItemStack? newStack = jstack.Resolve(api.World, "transitionable properties itemstack") ? jstack.ResolvedItemstack : null;
+            newStack.StackSize = (int)Math.Round(slot.Itemstack.StackSize * props.TransitionRatio);
 
             if (newStack != null) {
                 handling = EnumHandling.PreventDefault;
