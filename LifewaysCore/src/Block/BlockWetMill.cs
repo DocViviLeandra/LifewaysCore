@@ -28,8 +28,7 @@ namespace LifewaysCore {
             return ok;
         }
 
-        // TODO: The typo here is corrected in 1.22
-        public override bool DoParticalSelection(IWorldAccessor world, BlockPos pos) {
+        public override bool DoPartialSelection(IWorldAccessor world, BlockPos pos) {
             return true;
         }
 
@@ -103,13 +102,11 @@ namespace LifewaysCore {
 
         }
 
-        // TODO: This gains a `BlockMPBase forBlock` argument in 1.22
-        public override bool HasMechPowerConnectorAt(IWorldAccessor world, BlockPos pos, BlockFacing face) {
+        public override bool HasMechPowerConnectorAt(IWorldAccessor world, BlockPos pos, BlockFacing face, BlockMPBase forBlock) {
             return face == BlockFacing.UP || face == BlockFacing.DOWN;
         }
 
 
-        // TODO: isRotationReversed -> IsRotationReversed in 1.22
         public override void OnEntityCollide(IWorldAccessor world, Entity entity, BlockPos pos, BlockFacing facing, Vec3d collideSpeed, bool isImpact) {
             base.OnEntityCollide(world, entity, pos, facing, collideSpeed, isImpact);
 
@@ -119,14 +116,14 @@ namespace LifewaysCore {
                     float frameTime = GlobalConstants.PhysicsFrameTime;
                     var mpc = GetBEBehavior<BEBehaviorMPConsumer>(pos);
                     if (mpc != null) {
-                        entity.Pos.Yaw += frameTime * mpc.TrueSpeed * 2.5f * (mpc.isRotationReversed() ? -1 : 1);
+                        entity.Pos.Yaw += frameTime * mpc.TrueSpeed * 2.5f * (mpc.IsRotationReversed() ? -1 : 1);
                     }
                 } else {
                     float frameTime = GlobalConstants.PhysicsFrameTime;
                     var mpc = GetBEBehavior<BEBehaviorMPConsumer>(pos);
                     var capi = api as ICoreClientAPI;
                     if (capi.World.Player.Entity.EntityId == entity.EntityId) {
-                        var sign = mpc.isRotationReversed() ? -1 : 1;
+                        var sign = mpc.IsRotationReversed() ? -1 : 1;
                         if (capi.World.Player.CameraMode != EnumCameraMode.Overhead) {
                             capi.Input.MouseYaw += frameTime * mpc.TrueSpeed * 2.5f * sign;
                         }
